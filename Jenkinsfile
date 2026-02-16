@@ -2,22 +2,39 @@ pipeline {
     agent any
 
     stages {
-        stage('Build') {
+        stage('Checkout') {
             steps {
-                echo 'Build stage running'
+                // Pull code from GitHub
+                checkout scm
+            }
+        }
+
+        stage('Compile') {
+            steps {
+                // Compile Java (fails build if javac errors)
+                bat 'javac Hello.java'
+            }
+        }
+
+        stage('Run') {
+            steps {
+                // Run compiled program
+                bat 'java Hello'
             }
         }
     }
 
     post {
         success {
-            echo '✅ Build Successful'
+            // Archive build outputs
+            archiveArtifacts artifacts: '*.class', fingerprint: true
+            echo '✅ CI Pipeline Successful'
         }
         failure {
-            echo '❌ Build Failed'
+            echo '❌ CI Pipeline Failed'
         }
         always {
-            echo '🔁 Post-build action executed'
+            echo '🔁 CI Pipeline Finished'
         }
     }
 }
